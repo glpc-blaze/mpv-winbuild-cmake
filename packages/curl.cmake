@@ -29,7 +29,7 @@ ExternalProject_Add(curl
         -DCURL_CA_NATIVE=ON
         -DCURL_BROTLI=ON
         -DCURL_USE_LIBPSL=ON
-        -DCURL_USE_LIBSSH=ON
+        -DCURL_USE_LIBSSH=OFF
         -DCURL_USE_LIBSSH2=OFF
         -DCURL_USE_OPENSSL=ON
         -DCURL_ZSTD=ON
@@ -42,8 +42,8 @@ ExternalProject_Add(curl
         -DUSE_NGTCP2=OFF
         -DUSE_WIN32_IDN=ON
         -DUSE_WINDOWS_SSPI=ON
-        -DUSE_ECH=ON
-        -DUSE_HTTPSRR=ON
+        -DUSE_ECH=OFF
+        -DUSE_HTTPSRR=OFF
         -DUSE_SSLS_EXPORT=ON
         -DUSE_PROXY_HTTP3=OFF
         -DCURL_USE_PKGCONFIG=ON
