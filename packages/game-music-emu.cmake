@@ -15,16 +15,17 @@ ExternalProject_Add(game-music-emu
     LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
 )
 
-if(EXISTS "${SOURCE_LOCATION}/.git")
+ExternalProject_Get_Property(game-music-emu SOURCE_DIR)
+if(EXISTS "${SOURCE_DIR}/.git")
     execute_process(
-        COMMAND git -C "${SOURCE_LOCATION}" remote get-url origin
+        COMMAND git -C "${SOURCE_DIR}" remote get-url origin
         OUTPUT_VARIABLE _gme_origin
         OUTPUT_STRIP_TRAILING_WHITESPACE
         ERROR_QUIET
     )
     if(_gme_origin MATCHES "bitbucket\\.org")
         execute_process(
-            COMMAND git -C "${SOURCE_LOCATION}" remote set-url origin "https://github.com/libgme/game-music-emu.git"
+            COMMAND git -C "${SOURCE_DIR}" remote set-url origin "https://github.com/libgme/game-music-emu.git"
         )
     endif()
 endif()
