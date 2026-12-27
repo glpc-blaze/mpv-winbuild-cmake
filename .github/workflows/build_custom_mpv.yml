@@ -1,0 +1,132 @@
+name: Build custom mpv (x86_64-v3 + osd-colorspace)
+defaults:
+  run:
+    shell: bash
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build_mpv:
+    name: Build mpv & libmpv (x86_64_v3, GCC)
+    runs-on: ubuntu-latest
+    env:
+      BIT: x86_64_v3
+      arch: x86_64
+      gcc_arch: -DGCC_ARCH=x86-64-v3
+    container:
+      image: docker://ghcr.io/shinchiro/archlinux:latest
+    steps:
+      - name: Setup git config
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global pull.rebase true
+          git config --global rebase.autoStash true
+          git config --global fetch.prune true
+          git config --global --add safe.directory $PWD
+
+      - uses: actions/checkout@v4
+
+      - name: Restore rustup cache
+        uses: actions/cache/restore@v4
+        with:
+          path: clang_root
+          key: custom-rustup-${{ github.run_id }}
+          restore-keys: |
+            custom-rustup-
+
+      - name: Restore repository cache
+        uses: actions/cache/restore@v4
+        with:
+          path: src_packages
+          key: custom-repository-${{ github.run_id }}
+          restore-keys: |
+            custom-repository-
+
+      - name: Restore x86_64_v3 toolchain cache
+        uses: actions/cache/restore@v4
+        with:
+          path: build_x86_64_v3
+          key: custom-gcc-x86_64_v3_toolchain-${{ github.run_id }}
+          restore-keys: |
+            custom-gcc-x86_64_v3_toolchain-
+
+      - name: Configure CMake & download sources
+        run: |
+          cmake -DTARGET_ARCH=${{ env.arch }}-w64-mingw32 ${{ env.gcc_arch }} -DSINGLE_SOURCE_LOCATION=$PWD/src_packages -DRUSTUP_LOCATION=$PWD/clang_root/install_rustup -DENABLE_CCACHE=ON --fresh -G Ninja -B build_$BIT -S $PWD
+          ninja -C build_$BIT download || true
+
+      - name: Bootstrap GCC toolchain (on cache miss)
+        run: |
+          if [[ ! -f "build_$BIT/install/.gcc-complete" ]]; then
+            ninja -C build_$BIT gcc && rm -rf build_$BIT/toolchain && touch "build_$BIT/install/.gcc-complete"
+          fi
+
+      - name: Build mpv (with osd-colorspace patch)
+        run: |
+          ninja -C build_$BIT update
+          ninja -C build_$BIT mpv
+
+      - name: Package mpv & libmpv
+        run: |
+          mkdir -p release_$BIT
+          rm -rf build_$BIT/mpv-debug*
+          ninja -C build_$BIT mpv-packaging
+          mv build_$BIT/mpv*.7z release_$BIT
+          ls -lh release_$BIT
+
+      - name: Collect logs
+        if: always()
+        run: |
+          mkdir -p build_${BIT}_logs
+          find build_$BIT -type f \( -iname "*-*.log" -o -path "*/ffbuild/config.log" \) -exec cp -f {} build_${BIT}_logs/ \; || true
+          7z a -m0=lzma2 -mx=9 -ms=on logs.7z build_${BIT}_logs
+
+      - name: Upload mpv.exe package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpv-x86_64-v3-osd-colorspace
+          path: release_x86_64_v3/mpv-x86_64-v3*.7z
+
+      - name: Upload libmpv-2.dll package (for Harbor)
+        uses: actions/upload-artifact@v4
+        with:
+          name: libmpv-dev-x86_64-v3-osd-colorspace
+          path: release_x86_64_v3/mpv-dev-x86_64-v3*.7z
+
+      - name: Upload build logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mpv-x86_64-v3-logs
+          path: logs.7z
+          retention-days: 3
+
+      - name: Clean mpv build dir before caching
+        if: always()
+        run: |
+          ninja -C build_$BIT mpv-fullclean || true
+          rm -rf build_$BIT/mpv*
+          ninja -C build_$BIT cargo-clean || true
+
+      - name: Save rustup cache
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: clang_root
+          key: custom-rustup-${{ github.run_id }}
+
+      - name: Save repository cache
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: src_packages
+          key: custom-repository-${{ github.run_id }}
+
+      - name: Save x86_64_v3 toolchain cache
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: build_x86_64_v3
+          key: custom-gcc-x86_64_v3_toolchain-${{ github.run_id }}

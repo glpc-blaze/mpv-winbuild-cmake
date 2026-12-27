@@ -1,0 +1,38 @@
+diff --git a/video/out/gpu_next/video.c b/video/out/gpu_next/video.c
+index d7558b9..ac15478 100644
+--- a/video/out/gpu_next/video.c
++++ b/video/out/gpu_next/video.c
+@@ -192,6 +192,7 @@ struct gl_next_opts {
+     bool delayed_peak;
+     int sub_hdr_peak;
+     int image_subs_hdr_peak;
++    int osd_colorspace;
+     int border_background;
+     float background_blur_radius;
+     float corner_rounding;
+@@ -236,6 +237,7 @@ const struct m_sub_options gl_next_conf = {
+             M_RANGE(10, 10000)},
+         {"image-subs-hdr-peak", OPT_CHOICE(image_subs_hdr_peak, {"sdr", PL_COLOR_SDR_WHITE},
+             {"video", -1}, {"video-static", -2}, {"video-dynamic", -3}),  M_RANGE(10, 10000)},
++        {"osd-colorspace", OPT_CHOICE(osd_colorspace, {"auto", 0}, {"target", 1})},
+         {"allow-delayed-peak-detect", OPT_BOOL(delayed_peak)},
+         {"border-background", OPT_CHOICE(border_background,
+             {"none",  BACKGROUND_NONE},
+@@ -589,9 +591,16 @@ static void update_overlays(struct mppl_video *p, struct mp_osd_res res,
+             const struct sub_bitmap *b = &item->parts[i];
+             if (b->dw == 0 || b->dh == 0)
+                 continue;
+-            struct pl_color_space part_color = item->format == SUBBITMAP_BGRA
++            struct pl_color_space part_color;
++            if (p->next_opts->osd_colorspace == 1 &&
++                coords == PL_OVERLAY_COORDS_DST_FRAME &&
++                frame->color.primaries && frame->color.transfer) {
++                part_color = frame->color;
++            } else {
++                part_color = item->format == SUBBITMAP_BGRA
+                                     ? bgra_overlay_color(p, item, b, src, ref_luma)
+                                     : libass_overlay_color(p, item, src, ref_luma);
++            }
+             // Emit pl_overlay per each distinct colorspace run
+             if (start >= 0 && !pl_color_space_equal(&color, &part_color)) {
+                 dup_stereo_parts(p, entry, start, res, div);
