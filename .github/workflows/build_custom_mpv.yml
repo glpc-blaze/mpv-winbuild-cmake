@@ -59,6 +59,9 @@ jobs:
               rm -rf "src_packages/$pkg"
             fi
           done
+          if [[ -d src_packages/mujs ]] && git -C src_packages/mujs remote get-url origin 2>/dev/null | grep -q codeberg; then
+            rm -rf src_packages/mujs
+          fi
           cmake -DTARGET_ARCH=${{ env.arch }}-w64-mingw32 ${{ env.gcc_arch }} -DSINGLE_SOURCE_LOCATION=$PWD/src_packages -DRUSTUP_LOCATION=$PWD/clang_root/install_rustup -DENABLE_CCACHE=ON --fresh -G Ninja -B build_$BIT -S $PWD
           ninja -C build_$BIT download
 
