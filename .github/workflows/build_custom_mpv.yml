@@ -79,7 +79,6 @@ jobs:
       - name: Package mpv & libmpv
         run: |
           mkdir -p release_$BIT
-          rm -rf build_$BIT/mpv-debug*
           ninja -C build_$BIT mpv-packaging
           mv build_$BIT/mpv*.7z release_$BIT
           ls -lh release_$BIT
@@ -102,6 +101,12 @@ jobs:
         with:
           name: libmpv-dev-x86_64-v3-osd-colorspace
           path: release_x86_64_v3/mpv-dev-x86_64-v3*.7z
+
+      - name: Upload mpv-debug symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpv-debug-x86_64-v3-osd-colorspace
+          path: release_x86_64_v3/mpv-debug-x86_64-v3*.7z
 
       - name: Upload build logs
         uses: actions/upload-artifact@v4
