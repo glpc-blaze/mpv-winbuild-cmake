@@ -5,7 +5,7 @@ ExternalProject_Add(libpsl
     GIT_CLONE_POST_COMMAND "sparse-checkout set --no-cone /* !/fuzz !tests !tools tools/meson.build"
     UPDATE_COMMAND ""
     CONFIGURE_COMMAND ""
-    COMMAND ${EXEC} echo > <SOURCE_DIR>/tools/meson.build
+    COMMAND bash -c "printf '' > <SOURCE_DIR>/tools/meson.build"
     COMMAND ${EXEC} CONF=1 meson setup <BINARY_DIR> <SOURCE_DIR>
         --prefix=${MINGW_INSTALL_PREFIX}
         --libdir=${MINGW_INSTALL_PREFIX}/lib
@@ -14,7 +14,8 @@ ExternalProject_Add(libpsl
         --default-library=static
         -Dtests=false
         -Druntime=no
-    BUILD_COMMAND ${EXEC} ninja -C <BINARY_DIR> src/suffixes_dafsa.h
+    BUILD_COMMAND bash -c "printf '' > <SOURCE_DIR>/tools/meson.build"
+    COMMAND ${EXEC} ninja -C <BINARY_DIR> src/suffixes_dafsa.h
     INSTALL_COMMAND ${EXEC} ninja -C <BINARY_DIR> install
     LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
 )
