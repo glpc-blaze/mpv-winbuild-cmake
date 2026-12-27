@@ -8,7 +8,7 @@ prefix=${MINGW_INSTALL_PREFIX}
 host=mingw")
 
 ExternalProject_Add(mujs
-    GIT_REPOSITORY https://github.com/ccxvii/mujs.git
+    GIT_REPOSITORY https://github.com/ArtifexSoftware/mujs.git
     SOURCE_DIR ${SOURCE_LOCATION}
     GIT_CLONE_FLAGS "--filter=tree:0"
     PATCH_COMMAND ${EXEC} git am --3way ${CMAKE_CURRENT_SOURCE_DIR}/mujs-*.patch
@@ -33,9 +33,9 @@ if(EXISTS "${SOURCE_DIR}/.git")
         OUTPUT_STRIP_TRAILING_WHITESPACE
         ERROR_QUIET
     )
-    if(_mujs_origin MATCHES "codeberg\\.org")
+    if(_mujs_origin MATCHES "codeberg\\.org" OR _mujs_origin MATCHES "github\\.com/ccxvii/mujs")
         execute_process(
-            COMMAND git -C "${SOURCE_DIR}" remote set-url origin "https://github.com/ccxvii/mujs.git"
+            COMMAND git -C "${SOURCE_DIR}" remote set-url origin "https://github.com/ArtifexSoftware/mujs.git"
         )
     endif()
 endif()
