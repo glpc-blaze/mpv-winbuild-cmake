@@ -37,8 +37,8 @@ ExternalProject_Add(mpv
         --prefer-static
         -Ddebug=true
         -Db_ndebug=true
-        -Doptimization=3
-        -Db_lto=true
+        -Doptimization=2
+        -Db_lto=false
         ${mpv_lto_mode}
         -Dlibmpv=true
         -Dpdf-build=enabled
