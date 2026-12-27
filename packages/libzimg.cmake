@@ -10,7 +10,8 @@ ExternalProject_Add(libzimg
     UPDATE_COMMAND ""
     CONFIGURE_COMMAND ""
     COMMAND bash -c "rm -rf <SOURCE_DIR>/graphengine"
-    COMMAND bash -c "ln -s ${src_graphengine} <SOURCE_DIR>/graphengine"
+    COMMAND bash -c "if [ ! -f \"${src_graphengine}/graphengine/cpuinfo.cpp\" ]; then if [ -d \"${src_graphengine}/.git\" ]; then git -C \"${src_graphengine}\" checkout -- graphengine/cpuinfo.cpp && git -C \"${src_graphengine}\" checkout -- .; elif [ ! -e \"${src_graphengine}\" ]; then git clone --depth=1 https://github.com/sekrit-twc/graphengine.git \"${src_graphengine}\"; fi; test -f \"${src_graphengine}/graphengine/cpuinfo.cpp\"; fi"
+    COMMAND bash -c "ln -s \"${src_graphengine}\" <SOURCE_DIR>/graphengine"
     COMMAND ${EXEC} <SOURCE_DIR>/autogen.sh && CONF=1 <SOURCE_DIR>/configure
         --host=${TARGET_ARCH}
         --prefix=${MINGW_INSTALL_PREFIX}
