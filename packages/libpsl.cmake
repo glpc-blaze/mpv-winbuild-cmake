@@ -16,7 +16,8 @@ ExternalProject_Add(libpsl
         -Druntime=no
     BUILD_COMMAND bash -c "printf '' > <SOURCE_DIR>/tools/meson.build"
     COMMAND ${EXEC} ninja -C <BINARY_DIR> src/suffixes_dafsa.h
-    INSTALL_COMMAND ${EXEC} ninja -C <BINARY_DIR> install
+    INSTALL_COMMAND bash -c "printf '' > <SOURCE_DIR>/tools/meson.build"
+    COMMAND ${EXEC} ninja -C <BINARY_DIR> install
     LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
 )
 
