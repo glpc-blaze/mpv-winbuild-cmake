@@ -1,4 +1,24 @@
 get_property(src_graphengine TARGET graphengine PROPERTY _EP_SOURCE_DIR)
+set(GRAPHENGINE_LINK ${CMAKE_CURRENT_BINARY_DIR}/libzimg-prefix/src/link_graphengine.sh)
+file(WRITE ${GRAPHENGINE_LINK}
+"#!/bin/bash
+set -e
+src=\"${src_graphengine}\"
+dst=\"$1/graphengine\"
+rm -rf \"$dst\"
+if [ ! -f \"$src/graphengine/cpuinfo.cpp\" ]; then
+    if [ -d \"$src/.git\" ]; then
+        git -C \"$src\" checkout -- .
+    elif [ ! -e \"$src\" ]; then
+        git clone --depth=1 https://github.com/sekrit-twc/graphengine.git \"$src\"
+    fi
+fi
+test -f \"$src/graphengine/cpuinfo.cpp\"
+ln -s \"$src\" \"$dst\"
+")
+file(CHMOD ${GRAPHENGINE_LINK}
+    PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+
 ExternalProject_Add(libzimg
     DEPENDS
         graphengine
@@ -9,9 +29,7 @@ ExternalProject_Add(libzimg
     PATCH_COMMAND ${EXEC} sed -i "s/Windows.h/windows.h/g" src/zimg/common/arm/cpuinfo_arm.cpp
     UPDATE_COMMAND ""
     CONFIGURE_COMMAND ""
-    COMMAND bash -c "rm -rf <SOURCE_DIR>/graphengine"
-    COMMAND bash -c "if [ ! -f \"${src_graphengine}/graphengine/cpuinfo.cpp\" ]; then if [ -d \"${src_graphengine}/.git\" ]; then git -C \"${src_graphengine}\" checkout -- graphengine/cpuinfo.cpp && git -C \"${src_graphengine}\" checkout -- .; elif [ ! -e \"${src_graphengine}\" ]; then git clone --depth=1 https://github.com/sekrit-twc/graphengine.git \"${src_graphengine}\"; fi; test -f \"${src_graphengine}/graphengine/cpuinfo.cpp\"; fi"
-    COMMAND bash -c "ln -s \"${src_graphengine}\" <SOURCE_DIR>/graphengine"
+    COMMAND ${GRAPHENGINE_LINK} <SOURCE_DIR>
     COMMAND ${EXEC} <SOURCE_DIR>/autogen.sh && CONF=1 <SOURCE_DIR>/configure
         --host=${TARGET_ARCH}
         --prefix=${MINGW_INSTALL_PREFIX}
