@@ -14,7 +14,7 @@ if [ ! -f \"$src/graphengine/cpuinfo.cpp\" ]; then
     fi
 fi
 test -f \"$src/graphengine/cpuinfo.cpp\"
-ln -s \"$src\" \"$dst\"
+cp -a \"$src\" \"$dst\"
 ")
 file(CHMOD ${GRAPHENGINE_LINK}
     PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
@@ -34,7 +34,8 @@ ExternalProject_Add(libzimg
         --host=${TARGET_ARCH}
         --prefix=${MINGW_INSTALL_PREFIX}
         --disable-shared
-    BUILD_COMMAND ${MAKE}
+    BUILD_COMMAND ${GRAPHENGINE_LINK} <SOURCE_DIR>
+    COMMAND ${MAKE}
     INSTALL_COMMAND ${MAKE} install
             COMMAND bash -c "git -C ${src_graphengine} clean -dfx"
     BUILD_IN_SOURCE 1
