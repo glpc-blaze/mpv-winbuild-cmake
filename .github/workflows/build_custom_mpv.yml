@@ -54,8 +54,13 @@ jobs:
 
       - name: Configure CMake & download sources
         run: |
+          for pkg in avisynth-headers vapoursynth; do
+            if [[ -d "src_packages/$pkg" && ! -d "src_packages/$pkg/.git" ]]; then
+              rm -rf "src_packages/$pkg"
+            fi
+          done
           cmake -DTARGET_ARCH=${{ env.arch }}-w64-mingw32 ${{ env.gcc_arch }} -DSINGLE_SOURCE_LOCATION=$PWD/src_packages -DRUSTUP_LOCATION=$PWD/clang_root/install_rustup -DENABLE_CCACHE=ON --fresh -G Ninja -B build_$BIT -S $PWD
-          ninja -C build_$BIT download || true
+          ninja -C build_$BIT download
 
       - name: Bootstrap GCC toolchain (on cache miss)
         run: |

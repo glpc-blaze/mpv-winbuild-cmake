@@ -1,5 +1,5 @@
 ExternalProject_Add(game-music-emu
-    GIT_REPOSITORY https://bitbucket.org/mpyne/game-music-emu.git
+    GIT_REPOSITORY https://github.com/libgme/game-music-emu.git
     SOURCE_DIR ${SOURCE_LOCATION}
     GIT_CLONE_FLAGS "--filter=tree:0"
     UPDATE_COMMAND ""
@@ -14,6 +14,20 @@ ExternalProject_Add(game-music-emu
     INSTALL_COMMAND ${MAKE} -C <BINARY_DIR> install
     LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
 )
+
+if(EXISTS "${SOURCE_LOCATION}/.git")
+    execute_process(
+        COMMAND git -C "${SOURCE_LOCATION}" remote get-url origin
+        OUTPUT_VARIABLE _gme_origin
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+    )
+    if(_gme_origin MATCHES "bitbucket\\.org")
+        execute_process(
+            COMMAND git -C "${SOURCE_LOCATION}" remote set-url origin "https://github.com/libgme/game-music-emu.git"
+        )
+    endif()
+endif()
 
 force_rebuild_git(game-music-emu)
 cleanup(game-music-emu install)
