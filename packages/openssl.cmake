@@ -2,8 +2,8 @@ set(OPENSSL_BUILD ${CMAKE_CURRENT_BINARY_DIR}/openssl-prefix/src/build_openssl.s
 file(WRITE ${OPENSSL_BUILD}
 "#!/bin/bash
 set -e
-if ! \"${EXEC}\" make -j${MAKEJOBS} build_sw; then
-    \"${EXEC}\" make -j${MAKEJOBS} build_sw
+if ! \"${EXEC}\" make -j${MAKEJOBS} \"$1\"; then
+    \"${EXEC}\" make -j${MAKEJOBS} \"$1\"
 fi
 ")
 file(CHMOD ${OPENSSL_BUILD}
@@ -69,8 +69,8 @@ ExternalProject_Add(openssl
         no-dh
         no-bf
         zlib
-    BUILD_COMMAND ${OPENSSL_BUILD}
-    INSTALL_COMMAND ${MAKE} install_sw
+    BUILD_COMMAND ${OPENSSL_BUILD} build_sw
+    INSTALL_COMMAND ${OPENSSL_BUILD} install_sw
     LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
 )
 
