@@ -1,4 +1,4 @@
-name: Build custom mpv (x86_64-v3 + osd-colorspace)
+name: Build custom mpv (x86_64 + osd-colorspace)
 defaults:
   run:
     shell: bash
@@ -8,12 +8,12 @@ on:
 
 jobs:
   build_mpv:
-    name: Build mpv & libmpv (x86_64_v3, GCC)
+    name: Build mpv & libmpv (x86_64, GCC)
     runs-on: ubuntu-latest
     env:
-      BIT: x86_64_v3
+      BIT: x86_64
       arch: x86_64
-      gcc_arch: -DGCC_ARCH=x86-64-v3
+      gcc_arch: -DGCC_ARCH=x86-64
     container:
       image: docker://ghcr.io/shinchiro/archlinux:latest
     steps:
@@ -44,13 +44,13 @@ jobs:
           restore-keys: |
             custom-repository-
 
-      - name: Restore x86_64_v3 toolchain cache
+      - name: Restore x86_64 toolchain cache
         uses: actions/cache/restore@v4
         with:
-          path: build_x86_64_v3
-          key: custom-gcc-x86_64_v3_toolchain-${{ github.run_id }}
+          path: build_x86_64
+          key: custom-gcc-x86_64_toolchain-${{ github.run_id }}
           restore-keys: |
-            custom-gcc-x86_64_v3_toolchain-
+            custom-gcc-x86_64_toolchain-
 
       - name: Configure CMake & download sources
         run: |
@@ -97,26 +97,26 @@ jobs:
       - name: Upload mpv.exe package
         uses: actions/upload-artifact@v4
         with:
-          name: mpv-x86_64-v3-osd-colorspace
-          path: release_x86_64_v3/mpv-x86_64-v3*.7z
+          name: mpv-x86_64-osd-colorspace
+          path: release_x86_64/mpv-x86_64*.7z
 
       - name: Upload libmpv-2.dll package (for Harbor)
         uses: actions/upload-artifact@v4
         with:
-          name: libmpv-dev-x86_64-v3-osd-colorspace
-          path: release_x86_64_v3/mpv-dev-x86_64-v3*.7z
+          name: libmpv-dev-x86_64-osd-colorspace
+          path: release_x86_64/mpv-dev-x86_64*.7z
 
       - name: Upload mpv-debug symbols
         uses: actions/upload-artifact@v4
         with:
-          name: mpv-debug-x86_64-v3-osd-colorspace
-          path: release_x86_64_v3/mpv-debug-x86_64-v3*.7z
+          name: mpv-debug-x86_64-osd-colorspace
+          path: release_x86_64/mpv-debug-x86_64*.7z
 
       - name: Upload build logs
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mpv-x86_64-v3-logs
+          name: mpv-x86_64-logs
           path: logs.7z
           retention-days: 3
 
@@ -141,9 +141,9 @@ jobs:
           path: src_packages
           key: custom-repository-${{ github.run_id }}
 
-      - name: Save x86_64_v3 toolchain cache
+      - name: Save x86_64 toolchain cache
         uses: actions/cache/save@v4
         if: always()
         with:
-          path: build_x86_64_v3
-          key: custom-gcc-x86_64_v3_toolchain-${{ github.run_id }}
+          path: build_x86_64
+          key: custom-gcc-x86_64_toolchain-${{ github.run_id }}
