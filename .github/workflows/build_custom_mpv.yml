@@ -73,6 +73,10 @@ jobs:
 
       - name: Build mpv (with osd-colorspace patch)
         run: |
+          if [[ ! -f "build_$BIT/install/.libplacebo-noavx2" ]]; then
+            ninja -C build_$BIT libplacebo-fullclean || true
+            touch "build_$BIT/install/.libplacebo-noavx2"
+          fi
           ninja -C build_$BIT update
           ninja -C build_$BIT mpv
 

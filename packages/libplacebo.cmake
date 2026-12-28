@@ -43,7 +43,9 @@ ExternalProject_Add(libplacebo
         -Dd3d11=enabled
         -Ddebug=true
         -Db_ndebug=true
-        -Doptimization=3
+        -Doptimization=2
+        -Dc_args='-march=x86-64 -mtune=generic -mstackrealign'
+        -Dcpp_args='-march=x86-64 -mtune=generic -mstackrealign'
         -Dvulkan-registry='${MINGW_INSTALL_PREFIX}/share/vulkan/registry/vk.xml'
         -Ddemos=false
     BUILD_COMMAND ${PLACEBO_3RDPARTY} <SOURCE_DIR>
